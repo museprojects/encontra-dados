@@ -41,3 +41,51 @@ export function naturezaDe(codigo) {
   if (c[0] === '3') return 'filantropico';
   return null;
 }
+
+/**
+ * O CNES escreve tudo em MAIÚSCULAS e SEM ACENTO ("PRACA SAO JOAO").
+ * Esta lista põe o acento só em palavras em que não há dúvida.
+ * Palavras que mudam de sentido com ou sem acento ficam de fora
+ * de propósito, por exemplo e/é, para/Pará, secretaria/secretária,
+ * pe/pé, tome/Tomé e Luis/Luís. Na dúvida, fica sem acento.
+ */
+const ACENTOS = Object.fromEntries(
+  `
+  são joão josé antônio sebastião conceição misericórdia getúlio vitória união glória
+  república fátima praça saúde clínica clínicas policlínica médico médica médicos
+  família coração núcleo serviço serviços emergência urgência região município
+  estabilização associação fundação criança esperança graças
+  capitão barão cristóvão magalhães guimarães gonçalves araújo universitário
+  universitária paraná brasília goiás ribeirão chácara área mãe irmã água câncer
+  paraíso rosário lourenço nazaré andré álvaro américo inácio cândido césar júlio
+  mário otávio mônica lúcia sérgio flávio fábio cláudio patrícia ângelo emílio
+  eugênio aurélio vinícius simões simão leão falcão brandão galvão aragão mourão
+  jordão salomão abraão estêvão assunção anunciação ressurreição reabilitação
+  atenção básica básico ambulatório sanatório laboratório diagnóstico terapêutico
+  diálise hemodiálise psiquiátrico pediátrico ortopédico cirúrgico oncológico
+  odontológico cardiológico neurológico oftalmológico obstetrícia beneficência
+  santíssima evangélico espírita católica sírio libanês alemão
+  japonês independência condomínio edifício prédio térreo cônego niterói maringá
+  jundiaí taubaté itajaí goiânia florianópolis petrópolis belém maceió cuiabá
+  uberlândia macapá maranhão ceará piauí amapá não
+  américa cecília maurício efigênia visão sílvio antônia público nações colônia júlia
+  bonifácio abílio jaraguá osório cássia patrocínio lúcio epitácio providência amélia
+  hélio estação comércio terapêutica cesário jacarepaguá quitéria sítio centenário
+  leitão virgílio boqueirão pátria olímpia emília ceilândia estância plástica olímpio
+  botânico teotônio referência aeronáutica virgínia dionísio venâncio mauá rondônia
+  amazônia basílio operária operário polícia olívio capão rogério angélica psiquiátrica
+  horácio alípio tarcísio aloísio silvério hercílio otacílio honório indústria clínico
+  pádua rodoviária itália araguaína márcio damião sertão guarnição gestão pacífico
+  octávio gusmão florêncio benício sayão julião eustáquio gregório paranaguá taboão
+  paulínia assistência intermédica juruá bárbara ortopédica comunitário comunitária
+  seminário gastão câmara mercês pediátrica cirúrgica odontológica médicas
+  `
+    .trim()
+    .split(/\s+/)
+    .map((certa) => [certa.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), certa]),
+);
+
+/** "sao" → "são"; palavra fora da lista volta igual. Recebe minúsculas. */
+export function acentuar(palavra) {
+  return palavra.replace(/[a-z]+/g, (p) => ACENTOS[p] ?? p);
+}

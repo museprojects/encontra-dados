@@ -20,10 +20,10 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
-import { conferirTotal, hojeBrasil, naturezaDe } from './comum.mjs';
+import { acentuar, conferirTotal, hojeBrasil, naturezaDe } from './comum.mjs';
 
 /** Muda quando o arquivo ganha campo novo: o robô refaz a lista na hora. */
-const FORMATO = 2; // 2 = com 'natureza' (público, particular, filantrópico)
+const FORMATO = 3; // 2 = com 'natureza' (público, particular, filantrópico); 3 = com acentos
 
 const FTP = 'ftp://ftp.datasus.gov.br/cnes/';
 const SAIDA = new URL('../dados/hospitais.json', import.meta.url);
@@ -137,6 +137,7 @@ try {
       .trim()
       .split(' ')
       .map((w, i) => {
+        w = acentuar(w);
         if (SIGLAS.has(w.replace(/[^a-z]/g, '')) && /^[a-z]+[^a-z]*$/.test(w)) return w.toUpperCase();
         if (i > 0 && minusculas.has(w)) return w;
         return w.charAt(0).toUpperCase() + w.slice(1);

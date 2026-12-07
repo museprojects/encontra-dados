@@ -31,6 +31,9 @@ Nomes das cidades: cópia fixa da [lista de municípios do IBGE](https://servico
   mudança grande. Mês novo que ainda parece incompleto espera; qualquer
   outra falha deixa o arquivo anterior no ar e o robô fica vermelho. Os
   detalhes estão no começo de `scripts/numeros-sinesp.mjs`.
+- O CNES vem em maiúsculas e sem acento. O robô põe acento só nas palavras
+  em que não há dúvida (São, João, Saúde, Praça...), pela lista em
+  `scripts/comum.mjs`. Na dúvida, a palavra fica como veio.
 - O governo corrige meses antigos quando as polícias completam os
   registros: por isso os números de um mês podem mudar um pouco.
 - O app baixa o arquivo do Brasil inteiro e escolhe os lugares perto da
