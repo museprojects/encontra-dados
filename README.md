@@ -8,7 +8,7 @@ O Encontra é um app independente: **não é do governo**.
 
 | Arquivo | O que tem | Fonte oficial |
 |---|---|---|
-| `dados/hospitais.json` | Hospitais, prontos-socorros e UPAs ativos, com endereço, telefone e posição no mapa | Ministério da Saúde — CNES, base mensal completa no [FTP do DATASUS](ftp://ftp.datasus.gov.br/cnes/) |
+| `dados/hospitais.json` | Hospitais, prontos-socorros e UPAs ativos, com endereço, telefone, posição no mapa e se é público, particular ou filantrópico (pela natureza jurídica do CNES) | Ministério da Saúde — CNES, base mensal completa no [FTP do DATASUS](ftp://ftp.datasus.gov.br/cnes/) |
 | `dados/conselhos-tutelares.json` | Conselhos Tutelares com endereço e telefone | Governo Federal — [lista oficial de Conselhos Tutelares](https://www.gov.br/cnca/pt-br/para-o-cidadao/conselhos-tutelares) |
 | `dados/numeros.json` | Pessoas desaparecidas e localizadas por mês (últimos 12 meses completos), por estado, faixa de idade e sexo — só números, nenhum nome | Ministério da Justiça e Segurança Pública — [Sinesp, base dos gestores estaduais](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023) |
 

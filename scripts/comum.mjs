@@ -21,3 +21,23 @@ export function conferirTotal(arquivo, totalNovo) {
     );
   }
 }
+
+/**
+ * Público, particular ou filantrópico, pela natureza jurídica do CNES
+ * (tabela da Receita Federal, 4 dígitos, ex.: 1244 = Município):
+ *  - 1xxx (administração pública) e 2011/2038 (empresa pública e
+ *    sociedade de economia mista, ex.: hospitais da EBSERH) → 'publico';
+ *  - outros 2xxx (empresas, cooperativas como a Unimed) e 4xxx (pessoa
+ *    física) → 'particular';
+ *  - 3xxx (sem fins lucrativos: associações, fundações privadas, Santas
+ *    Casas, organizações sociais) → 'filantropico';
+ *  - código vazio ou desconhecido → null (o app não mostra nada).
+ */
+export function naturezaDe(codigo) {
+  const c = String(codigo ?? '').trim();
+  if (!/^\d{4}$/.test(c)) return null;
+  if (c[0] === '1' || c === '2011' || c === '2038') return 'publico';
+  if (c[0] === '2' || c[0] === '4') return 'particular';
+  if (c[0] === '3') return 'filantropico';
+  return null;
+}

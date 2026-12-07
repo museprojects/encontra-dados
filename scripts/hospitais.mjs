@@ -20,7 +20,10 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
-import { conferirTotal, hojeBrasil } from './comum.mjs';
+import { conferirTotal, hojeBrasil, naturezaDe } from './comum.mjs';
+
+/** Muda quando o arquivo ganha campo novo: o robô refaz a lista na hora. */
+const FORMATO = 2; // 2 = com 'natureza' (público, particular, filantrópico)
 
 const FTP = 'ftp://ftp.datasus.gov.br/cnes/';
 const SAIDA = new URL('../dados/hospitais.json', import.meta.url);
@@ -42,7 +45,7 @@ const TIPOS = {
 function curl(args) {
   return execFileSync(
     'curl',
-    ['-sS', '--fail', '--retry', '5', '--retry-delay', '10', '--retry-all-errors', '--max-time', '900', ...args],
+    ['-sS', '--fail', '--retry', '5', '--retry-delay', '10', '--retry-all-errors', '--connect-timeout', '60', '--max-time', '900', ...args],
     { maxBuffer: 64 * 1024 * 1024 },
   );
 }
@@ -57,7 +60,8 @@ function pedaco(url, inicio, fim, destino) {
 }
 
 // 1) Qual é a base mais nova no FTP?
-const listagem = curl(['--list-only', FTP]).toString('latin1');
+// A lista do FTP é pequena: 2 minutos por tentativa bastam (o último --max-time vale).
+const listagem = curl(['--max-time', '120', '--list-only', FTP]).toString('latin1');
 const bases = [...listagem.matchAll(/BASE_DE_DADOS_CNES_(\d{6})\.ZIP/gi)].map((m) => m[1]).sort();
 const competencia = bases.at(-1);
 if (!competencia) throw new Error('Nenhuma BASE_DE_DADOS_CNES no FTP do DATASUS.');
@@ -65,7 +69,7 @@ const mesAno = `${competencia.slice(4)}/${competencia.slice(0, 4)}`;
 
 const atual = existsSync(SAIDA) ? JSON.parse(readFileSync(SAIDA, 'utf8')) : null;
 // FORCAR=1 baixa de novo mesmo sem mês novo (botão do robô, para testar).
-if (atual?.competencia === competencia && !process.env.FORCAR) {
+if (atual?.competencia === competencia && atual?.formato === FORMATO && !process.env.FORCAR) {
   // Nada novo: só registra que o robô conferiu hoje.
   atual.verificadoEm = hojeBrasil();
   writeFileSync(SAIDA, JSON.stringify(atual));
@@ -116,7 +120,7 @@ try {
   const col = Object.fromEntries(titulo.map((n, i) => [n, i]));
   for (const n of ['CO_CNES', 'NO_FANTASIA', 'NO_RAZAO_SOCIAL', 'NO_LOGRADOURO', 'NU_ENDERECO', 'NO_BAIRRO',
     'NU_TELEFONE', 'TP_UNIDADE', 'CO_TURNO_ATENDIMENTO', 'CO_MUNICIPIO_GESTOR', 'CO_MOTIVO_DESAB',
-    'NU_LATITUDE', 'NU_LONGITUDE']) {
+    'NU_LATITUDE', 'NU_LONGITUDE', 'CO_NATUREZA_JUR']) {
     if (!(n in col)) throw new Error(`Coluna ${n} sumiu da base do CNES: conferir o formato novo.`);
   }
 
@@ -179,6 +183,7 @@ try {
       latitude: Math.round(lat * 1e5) / 1e5,
       longitude: Math.round(lng * 1e5) / 1e5,
       telefone: formatarTelefone(c[col.NU_TELEFONE]),
+      natureza: naturezaDe(c[col.CO_NATUREZA_JUR]),
     });
   }
   itens.sort(
@@ -189,6 +194,11 @@ try {
   );
 
   conferirTotal(SAIDA, itens.length);
+  // Trava: se a natureza sumir de muitos lugares, a coluna mudou de formato.
+  const semNatureza = itens.filter((i) => !i.natureza).length;
+  if (semNatureza > itens.length * 0.05) {
+    throw new Error(`${semNatureza} lugares sem natureza (público/particular): conferir a coluna CO_NATUREZA_JUR.`);
+  }
   writeFileSync(
     SAIDA,
     JSON.stringify({
@@ -196,6 +206,7 @@ try {
       fonte: `Ministério da Saúde — CNES (Cadastro Nacional de Estabelecimentos de Saúde), base de ${mesAno}`,
       fonteUrl: 'https://cnes.datasus.gov.br/',
       competencia,
+      formato: FORMATO,
       verificadoEm: hojeBrasil(),
       total: itens.length,
       itens,
