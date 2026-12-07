@@ -40,6 +40,11 @@ jobs:
           FORCAR: ${{ inputs.forcar && '1' || '' }}
         run: node scripts/hospitais.mjs
 
+      - name: Números de pessoas desaparecidas e localizadas (Ministério da Justiça — Sinesp)
+        id: numeros
+        continue-on-error: true
+        run: node scripts/numeros-sinesp.mjs
+
       - name: Gravar as listas novas
         run: |
           git config user.name "github-actions[bot]"
@@ -53,7 +58,7 @@ jobs:
           fi
 
       - name: Avisar se alguma fonte falhou
-        if: steps.conselhos.outcome == 'failure' || steps.hospitais.outcome == 'failure'
+        if: steps.conselhos.outcome == 'failure' || steps.hospitais.outcome == 'failure' || steps.numeros.outcome == 'failure'
         run: |
-          echo "::error::Uma fonte oficial falhou hoje (conselhos: ${{ steps.conselhos.outcome }}, hospitais: ${{ steps.hospitais.outcome }}). A lista anterior continua no ar."
+          echo "::error::Uma fonte oficial falhou hoje (conselhos: ${{ steps.conselhos.outcome }}, hospitais: ${{ steps.hospitais.outcome }}, números: ${{ steps.numeros.outcome }}). O arquivo anterior continua no ar."
           exit 1

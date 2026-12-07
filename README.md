@@ -10,6 +10,7 @@ O Encontra é um app independente: **não é do governo**.
 |---|---|---|
 | `dados/hospitais.json` | Hospitais, prontos-socorros e UPAs ativos, com endereço, telefone e posição no mapa | Ministério da Saúde — CNES, base mensal completa no [FTP do DATASUS](ftp://ftp.datasus.gov.br/cnes/) |
 | `dados/conselhos-tutelares.json` | Conselhos Tutelares com endereço e telefone | Governo Federal — [lista oficial de Conselhos Tutelares](https://www.gov.br/cnca/pt-br/para-o-cidadao/conselhos-tutelares) |
+| `dados/numeros.json` | Pessoas desaparecidas e localizadas por mês (últimos 12 meses completos), por estado, faixa de idade e sexo — só números, nenhum nome | Ministério da Justiça e Segurança Pública — [Sinesp, base dos gestores estaduais](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023) |
 
 Nomes das cidades: cópia fixa da [lista de municípios do IBGE](https://servicodados.ibge.gov.br/api/docs/localidades) (`scripts/municipios-ibge.json`).
 
@@ -22,6 +23,16 @@ Nomes das cidades: cópia fixa da [lista de municípios do IBGE](https://servico
   (`competencia`); nos outros dias só confirma a data.
 - Trava de segurança: se a fonte do governo cair ou devolver menos de 80% da
   lista anterior, o robô **não** troca a lista; a anterior continua valendo.
+- Números (Sinesp): o governo troca a planilha mais ou menos uma vez por
+  mês, sem dia certo, e o robô confere todo dia. Antes de publicar, os
+  números passam por uma **prova**: os 27 estados e os 12 meses completos,
+  cada linha coerente, o mês novo parecido com os anteriores (nenhum estado
+  zerado quando costuma ter casos) e os meses que já estavam no ar sem
+  mudança grande. Mês novo que ainda parece incompleto espera; qualquer
+  outra falha deixa o arquivo anterior no ar e o robô fica vermelho. Os
+  detalhes estão no começo de `scripts/numeros-sinesp.mjs`.
+- O governo corrige meses antigos quando as polícias completam os
+  registros: por isso os números de um mês podem mudar um pouco.
 - O app baixa o arquivo do Brasil inteiro e escolhe os lugares perto da
   pessoa **dentro do celular**: ninguém fica sabendo onde ela está.
 
@@ -37,4 +48,5 @@ Para rodar à mão (Node 22 ou mais novo, sem instalar nada):
 ```
 node scripts/conselhos-tutelares.mjs
 node scripts/hospitais.mjs
+node scripts/numeros-sinesp.mjs
 ```
