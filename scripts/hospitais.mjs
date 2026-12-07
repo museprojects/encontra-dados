@@ -47,7 +47,13 @@ async function pegarJson(url) {
   }
 }
 
-/** "AV SETE DE SETEMBRO" → "Av Sete de Setembro". */
+/** Siglas que ficam em maiúsculas ("Upa" → "UPA"). */
+const SIGLAS = new Set([
+  'upa', 'ubs', 'ama', 'uti', 'sus', 'hu', 'hc', 'caps', 'samu', 'pa', 'ps', 'ses', 'smsa', 'sms',
+  'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix', 'xi', 'xii', 'cer', 'ame', 'aps', 'ltda', 'me', 'sa',
+]);
+
+/** "AV SETE DE SETEMBRO" → "Av Sete de Setembro"; "UPA 24H" → "UPA 24h". */
 function capitalizar(texto) {
   const minusculas = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
   return (texto ?? '')
@@ -55,7 +61,11 @@ function capitalizar(texto) {
     .replace(/\s+/g, ' ')
     .trim()
     .split(' ')
-    .map((p, i) => (i > 0 && minusculas.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)))
+    .map((p, i) => {
+      if (SIGLAS.has(p.replace(/[^a-z]/g, '')) && /^[a-z]+[^a-z]*$/.test(p)) return p.toUpperCase();
+      if (i > 0 && minusculas.has(p)) return p;
+      return p.charAt(0).toUpperCase() + p.slice(1);
+    })
     .join(' ');
 }
 
