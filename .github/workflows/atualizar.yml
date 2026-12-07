@@ -6,6 +6,11 @@ on:
     # cair na fila do começo da hora.
     - cron: '23 7 * * *'
   workflow_dispatch: # botão "Run workflow" para rodar na hora
+    inputs:
+      forcar:
+        description: 'Baixar a base do CNES de novo, mesmo sem mês novo'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -31,6 +36,8 @@ jobs:
       - name: Hospitais, prontos-socorros e UPAs (Ministério da Saúde — CNES)
         id: hospitais
         continue-on-error: true
+        env:
+          FORCAR: ${{ inputs.forcar && '1' || '' }}
         run: node scripts/hospitais.mjs
 
       - name: Gravar as listas novas

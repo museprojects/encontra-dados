@@ -64,7 +64,8 @@ if (!competencia) throw new Error('Nenhuma BASE_DE_DADOS_CNES no FTP do DATASUS.
 const mesAno = `${competencia.slice(4)}/${competencia.slice(0, 4)}`;
 
 const atual = existsSync(SAIDA) ? JSON.parse(readFileSync(SAIDA, 'utf8')) : null;
-if (atual?.competencia === competencia) {
+// FORCAR=1 baixa de novo mesmo sem mês novo (botão do robô, para testar).
+if (atual?.competencia === competencia && !process.env.FORCAR) {
   // Nada novo: só registra que o robô conferiu hoje.
   atual.verificadoEm = hojeBrasil();
   writeFileSync(SAIDA, JSON.stringify(atual));
